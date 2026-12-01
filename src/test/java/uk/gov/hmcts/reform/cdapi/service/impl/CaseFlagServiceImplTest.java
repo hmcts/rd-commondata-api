@@ -214,6 +214,34 @@ class CaseFlagServiceImplTest {
     }
 
     @Test
+    void testGetCaseFlag_PreservesSlashesWithinPathNames() {
+        var caseFlagDtoList = getCaseFlagDtoList();
+        caseFlagDtoList.stream()
+            .filter(dto -> "FLAG001".equals(dto.getFlagCode()))
+            .findFirst()
+            .orElseThrow()
+            .setCategoryPath(
+                "PARTY/REASONABLE ADJUSTMENT/"
+                    + "Hearing Enhancement System (Hearing%2FInduction Loop, Infrared Receiver)"
+            );
+        when(caseFlagRepository.findAll(anyString())).thenReturn(caseFlagDtoList);
+
+        var caseFlag = caseFlagService.retrieveCaseFlagByServiceId("XXXX", "", "N", "N");
+        var party = getFlagDetailByName(caseFlag, "PARTY");
+        var adjustment = getChildFlagByName(party, "REASONABLE ADJUSTMENT");
+        var childFlag = getChildFlagByName(adjustment, "CHILD OF REASONABLE ADJUSTMENT");
+
+        assertIterableEquals(
+            List.of(
+                "PARTY",
+                "REASONABLE ADJUSTMENT",
+                "Hearing Enhancement System (Hearing/Induction Loop, Infrared Receiver)"
+            ),
+            childFlag.getPath()
+        );
+    }
+
+    @Test
     void testGetCaseFlag_WithNoSuppressions_KeepsExistingOtherFlags() {
         when(caseFlagRepository.findAll(anyString())).thenReturn(getCaseFlagDtoList());
 

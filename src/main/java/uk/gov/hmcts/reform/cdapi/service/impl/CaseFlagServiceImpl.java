@@ -197,7 +197,9 @@ public class CaseFlagServiceImpl implements CaseFlagService {
     }
 
     private List<String> splitPath(String path) {
-        return path == null ? null : Arrays.stream(path.split("/")).toList();
+        return path == null ? null : Arrays.stream(path.split("/"))
+            .map(pathSegment -> pathSegment.replace("%2F", "/").replace("%25", "%"))
+            .toList();
     }
 
     private void ignoreNameCy(FlagDetail.FlagDetailBuilder flagDetail) {

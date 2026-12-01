@@ -267,6 +267,27 @@ class RetrieveCaseFlagsIntegrationTest extends CdAuthorizationEnabledIntegration
         assertChildFlagsHavePopulatedCodePath(partyFlag.getChildFlags());
     }
 
+    @Test
+    void shouldPopulatePathForHearingEnhancementSystemFlags() throws JsonProcessingException {
+        final var response = (CaseFlag) commonDataApiClient.retrieveCaseFlagsByServiceId(
+            "AAA1?available-external-flag=N",
+            CaseFlag.class,
+            path
+        );
+        final var expectedPath = List.of(
+            "Party",
+            "Reasonable adjustment",
+            "I need help communicating and understanding",
+            "Hearing Enhancement System (Hearing/Induction Loop, Infrared Receiver)"
+        );
+        final var parentFlag = getFlagByCode(response, "RA0009");
+
+        assertIterableEquals(expectedPath, getFlagByCode(parentFlag, "RA0043").getPath());
+        assertIterableEquals(expectedPath, getFlagByCode(parentFlag, "RA0044").getPath());
+        assertIterableEquals(expectedPath, getFlagByCode(parentFlag, "RA0045").getPath());
+        assertIterableEquals(expectedPath, getFlagByCode(parentFlag, "OT0001").getPath());
+    }
+
     private static void assertChildFlagsHavePopulatedCodePath(List<FlagDetail> flagDetails) {
         if (flagDetails == null) {
             return;
@@ -386,6 +407,29 @@ class RetrieveCaseFlagsIntegrationTest extends CdAuthorizationEnabledIntegration
         }
         return flagDetail.getChildFlags().stream()
             .map(childFlag -> getFlagByName(childFlag, name))
+            .filter(FlagDetail.class::isInstance)
+            .findFirst()
+            .orElse(null);
+    }
+
+    private static FlagDetail getFlagByCode(CaseFlag caseFlag, String flagCode) {
+        return caseFlag.getFlags().stream()
+            .flatMap(flag -> flag.getFlagDetails().stream())
+            .map(flagDetail -> getFlagByCode(flagDetail, flagCode))
+            .filter(FlagDetail.class::isInstance)
+            .findFirst()
+            .orElseThrow();
+    }
+
+    private static FlagDetail getFlagByCode(FlagDetail flagDetail, String flagCode) {
+        if (flagCode.equals(flagDetail.getFlagCode())) {
+            return flagDetail;
+        }
+        if (flagDetail.getChildFlags() == null) {
+            return null;
+        }
+        return flagDetail.getChildFlags().stream()
+            .map(childFlag -> getFlagByCode(childFlag, flagCode))
             .filter(FlagDetail.class::isInstance)
             .findFirst()
             .orElse(null);
