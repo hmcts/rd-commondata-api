@@ -230,13 +230,18 @@ class RetrieveCaseFlagsIntegrationTest extends CdAuthorizationEnabledIntegration
             path
         );
 
-        assertEquals(4, countFlagsByCode(response, "OT0001"));
+        assertEquals(5, countFlagsByCode(response, "OT0001"));
         assertTrue(containsImmediateFlagCode(getFlagByName(response, "Case").getChildFlags(), "OT0001"));
         assertTrue(containsImmediateFlagCode(getFlagByName(response, "Party").getChildFlags(), "OT0001"));
         assertTrue(containsImmediateFlagCode(getFlagByName(response, "Reasonable adjustment")
                                                  .getChildFlags(), "OT0001"));
         assertTrue(containsImmediateFlagCode(getFlagByName(response, "I need help communicating and understanding")
                                                  .getChildFlags(), "OT0001"));
+        assertTrue(containsImmediateFlagCode(
+            getFlagByName(response, "Hearing Enhancement System (Hearing/Induction Loop, Infrared Receiver)")
+                .getChildFlags(),
+            "OT0001"
+        ));
     }
 
 
@@ -280,7 +285,10 @@ class RetrieveCaseFlagsIntegrationTest extends CdAuthorizationEnabledIntegration
             "I need help communicating and understanding",
             "Hearing Enhancement System (Hearing/Induction Loop, Infrared Receiver)"
         );
-        final var parentFlag = getFlagByCode(response, "RA0009");
+        final var parentFlag = getFlagByName(
+            response,
+            "Hearing Enhancement System (Hearing/Induction Loop, Infrared Receiver)"
+        );
 
         assertIterableEquals(expectedPath, getFlagByCode(parentFlag, "RA0043").getPath());
         assertIterableEquals(expectedPath, getFlagByCode(parentFlag, "RA0044").getPath());
