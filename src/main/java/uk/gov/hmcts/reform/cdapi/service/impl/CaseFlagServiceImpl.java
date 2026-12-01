@@ -22,10 +22,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static uk.gov.hmcts.reform.cdapi.controllers.constant.Constant.CATEGORY_KEY_LANGUAGE_INTERPRETER;
 import static uk.gov.hmcts.reform.cdapi.controllers.constant.Constant.CATEGORY_KEY_SIGN_LANGUAGE;
+import static uk.gov.hmcts.reform.cdapi.controllers.constant.Constant.CATEGORY_PATH_DELIMITER;
 import static uk.gov.hmcts.reform.cdapi.controllers.constant.Constant.FLAG_PF0015;
 import static uk.gov.hmcts.reform.cdapi.controllers.constant.Constant.FLAG_RA0042;
 
@@ -103,7 +105,7 @@ public class CaseFlagServiceImpl implements CaseFlagService {
                     .parent(caseFlagDto.getIsParent())
                     .hearingRelevant(caseFlagDto.getHearingRelevant())
                     .path(splitPath(caseFlagDto.getCategoryPath()))
-                    .codePath(splitPath(caseFlagDto.getCategoryCodePath()))
+                    .codePath(splitCodePath(caseFlagDto.getCategoryCodePath()))
                     .childFlags(new ArrayList<>())
                     .id(caseFlagDto.getId())
                     .cateGoryId(caseFlagDto.getCategoryId());
@@ -149,7 +151,7 @@ public class CaseFlagServiceImpl implements CaseFlagService {
                     .parent(caseFlagDto.getIsParent())
                     .hearingRelevant(caseFlagDto.getHearingRelevant())
                     .path(splitPath(caseFlagDto.getCategoryPath()))
-                    .codePath(splitPath(caseFlagDto.getCategoryCodePath()))
+                    .codePath(splitCodePath(caseFlagDto.getCategoryCodePath()))
                     .cateGoryId(caseFlagDto.getCategoryId())
                     .id(caseFlagDto.getId());
                 this.setCaseFlagByWelshRequired(isWelshRequired, childFlag, caseFlagDto);
@@ -197,9 +199,14 @@ public class CaseFlagServiceImpl implements CaseFlagService {
     }
 
     private List<String> splitPath(String path) {
-        return path == null ? null : Arrays.stream(path.split("/"))
-            .map(pathSegment -> pathSegment.replace("%2F", "/").replace("%25", "%"))
+        return path == null ? null : Arrays.stream(path.split(Pattern.quote(CATEGORY_PATH_DELIMITER)))
+            .map(pathSegment -> pathSegment.replace("%2F", "/").replace("%7C", CATEGORY_PATH_DELIMITER)
+                .replace("%25", "%"))
             .toList();
+    }
+
+    private List<String> splitCodePath(String codePath) {
+        return codePath == null ? null : Arrays.stream(codePath.split("/")).toList();
     }
 
     private void ignoreNameCy(FlagDetail.FlagDetailBuilder flagDetail) {

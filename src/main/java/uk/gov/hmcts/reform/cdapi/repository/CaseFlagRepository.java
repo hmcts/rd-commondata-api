@@ -8,6 +8,8 @@ import uk.gov.hmcts.reform.cdapi.domain.CaseFlagDto;
 
 import java.util.List;
 
+import static uk.gov.hmcts.reform.cdapi.controllers.constant.Constant.CATEGORY_PATH_DELIMITER;
+
 @Repository
 public interface CaseFlagRepository extends JpaRepository<CaseFlagDto, Long> {
 
@@ -15,15 +17,18 @@ public interface CaseFlagRepository extends JpaRepository<CaseFlagDto, Long> {
     @Query(value = "with recursive flagdetailscategorypath"
         + "    AS ( "
         + "    SELECT a.id, a.flag_code, a.flag_code as native_flag_code, a.value_en ,a.value_cy, a.category_id, "
-        + "       replace(replace(a.value_en, '%', '%25'), '/', '%2F') AS categorypath, "
-        + "       cast(a.flag_code as varchar) AS codepath "
+        + "       replace(replace(replace(a.value_en, '%', '%25'), '/', '%2F'), '"
+        + CATEGORY_PATH_DELIMITER + "', '%7C') AS categorypath, "
+        + "       cast(a.flag_code as text) AS codepath "
         + "       FROM flag_details a "
         + "        WHERE a.category_id = 0 "
         + "       UNION ALL "
         + "       SELECT b.id, b.flag_code, b.flag_code as native_flag_code, b.value_en, b.value_cy, b.category_id, "
-        + "       concat(c.categorypath,'/',replace(replace(b.value_en, '%', '%25'), '/', '%2F')) "
+        + "       concat(c.categorypath,'" + CATEGORY_PATH_DELIMITER + "',"
+        + "replace(replace(replace(b.value_en, '%', '%25'), '/', '%2F'), '"
+        + CATEGORY_PATH_DELIMITER + "', '%7C')) "
         + "       AS categorypath, "
-        + "       cast(concat(c.codepath,'/',b.flag_code) as varchar) AS codepath "
+        + "       cast(concat(c.codepath,'/',b.flag_code) as text) AS codepath "
         + "         FROM flag_details b "
         + "       INNER JOIN flagdetailscategorypath c "
         + "               ON b.category_id = c.id "
