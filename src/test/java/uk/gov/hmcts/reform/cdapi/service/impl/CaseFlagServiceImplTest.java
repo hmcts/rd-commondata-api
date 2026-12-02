@@ -214,6 +214,34 @@ class CaseFlagServiceImplTest {
     }
 
     @Test
+    void testGetCaseFlag_PreservesSlashesWithinPathNames() {
+        var caseFlagDtoList = getCaseFlagDtoList();
+        caseFlagDtoList.stream()
+            .filter(dto -> "FLAG001".equals(dto.getFlagCode()))
+            .findFirst()
+            .orElseThrow()
+            .setCategoryPath(
+                "PARTY|REASONABLE ADJUSTMENT|"
+                    + "Hearing%7C Enhancement System (Hearing%2FInduction Loop, Infrared Receiver)"
+            );
+        when(caseFlagRepository.findAll(anyString())).thenReturn(caseFlagDtoList);
+
+        var caseFlag = caseFlagService.retrieveCaseFlagByServiceId("XXXX", "", "N", "N");
+        var party = getFlagDetailByName(caseFlag, "PARTY");
+        var adjustment = getChildFlagByName(party, "REASONABLE ADJUSTMENT");
+        var childFlag = getChildFlagByName(adjustment, "CHILD OF REASONABLE ADJUSTMENT");
+
+        assertIterableEquals(
+            List.of(
+                "PARTY",
+                "REASONABLE ADJUSTMENT",
+                "Hearing| Enhancement System (Hearing/Induction Loop, Infrared Receiver)"
+            ),
+            childFlag.getPath()
+        );
+    }
+
+    @Test
     void testGetCaseFlag_WithNoSuppressions_KeepsExistingOtherFlags() {
         when(caseFlagRepository.findAll(anyString())).thenReturn(getCaseFlagDtoList());
 
@@ -283,7 +311,7 @@ class CaseFlagServiceImplTest {
         var caseFlagDto3 = new CaseFlagDto();
         caseFlagDto3.setFlagCode("PF0015");
         caseFlagDto3.setCategoryId(2);
-        caseFlagDto3.setCategoryPath("PARTY/REASONABLE ADJUSTMENT");
+        caseFlagDto3.setCategoryPath("PARTY|REASONABLE ADJUSTMENT");
         caseFlagDto3.setId(3);
         caseFlagDto3.setHearingRelevant(true);
         caseFlagDto3.setRequestReason(false);
@@ -330,7 +358,7 @@ class CaseFlagServiceImplTest {
         var caseFlagDto3 = new CaseFlagDto();
         caseFlagDto3.setFlagCode("FLAG001");
         caseFlagDto3.setCategoryId(2);
-        caseFlagDto3.setCategoryPath("PARTY/REASONABLE ADJUSTMENT");
+        caseFlagDto3.setCategoryPath("PARTY|REASONABLE ADJUSTMENT");
         caseFlagDto3.setCategoryCodePath("CATEGORY/RA_PARENT");
         caseFlagDto3.setId(3);
         caseFlagDto3.setHearingRelevant(true);
@@ -446,7 +474,7 @@ class CaseFlagServiceImplTest {
         var caseFlagDto3 = new CaseFlagDto();
         caseFlagDto3.setFlagCode("FLAG001");
         caseFlagDto3.setCategoryId(2);
-        caseFlagDto3.setCategoryPath("PARTY/REASONABLE ADJUSTMENT");
+        caseFlagDto3.setCategoryPath("PARTY|REASONABLE ADJUSTMENT");
         caseFlagDto3.setCategoryCodePath("CATEGORY/RA_PARENT");
         caseFlagDto3.setId(3);
         caseFlagDto3.setHearingRelevant(true);
@@ -475,7 +503,7 @@ class CaseFlagServiceImplTest {
         var caseFlagDto5 = new CaseFlagDto();
         caseFlagDto5.setFlagCode("FLAG002");
         caseFlagDto5.setCategoryId(4);
-        caseFlagDto5.setCategoryPath("PARTY/SUPPORT NEEDS");
+        caseFlagDto5.setCategoryPath("PARTY|SUPPORT NEEDS");
         caseFlagDto5.setCategoryCodePath("CATEGORY/RB_PARENT");
         caseFlagDto5.setId(5);
         caseFlagDto5.setHearingRelevant(true);

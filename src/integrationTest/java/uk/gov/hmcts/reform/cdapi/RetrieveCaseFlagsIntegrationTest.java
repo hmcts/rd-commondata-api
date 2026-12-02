@@ -230,13 +230,18 @@ class RetrieveCaseFlagsIntegrationTest extends CdAuthorizationEnabledIntegration
             path
         );
 
-        assertEquals(4, countFlagsByCode(response, "OT0001"));
+        assertEquals(5, countFlagsByCode(response, "OT0001"));
         assertTrue(containsImmediateFlagCode(getFlagByName(response, "Case").getChildFlags(), "OT0001"));
         assertTrue(containsImmediateFlagCode(getFlagByName(response, "Party").getChildFlags(), "OT0001"));
         assertTrue(containsImmediateFlagCode(getFlagByName(response, "Reasonable adjustment")
                                                  .getChildFlags(), "OT0001"));
         assertTrue(containsImmediateFlagCode(getFlagByName(response, "I need help communicating and understanding")
                                                  .getChildFlags(), "OT0001"));
+        assertTrue(containsImmediateFlagCode(
+            getFlagByName(response, "Hearing Enhancement System (Hearing/Induction Loop, Infrared Receiver)")
+                .getChildFlags(),
+            "OT0001"
+        ));
     }
 
 
@@ -265,6 +270,30 @@ class RetrieveCaseFlagsIntegrationTest extends CdAuthorizationEnabledIntegration
 
         assertChildFlagsHavePopulatedCodePath(caseFlag.getChildFlags());
         assertChildFlagsHavePopulatedCodePath(partyFlag.getChildFlags());
+    }
+
+    @Test
+    void shouldPopulatePathForHearingEnhancementSystemFlags() throws JsonProcessingException {
+        final var response = (CaseFlag) commonDataApiClient.retrieveCaseFlagsByServiceId(
+            "AAA1?available-external-flag=N",
+            CaseFlag.class,
+            path
+        );
+        final var expectedPath = List.of(
+            "Party",
+            "Reasonable adjustment",
+            "I need help communicating and understanding",
+            "Hearing Enhancement System (Hearing/Induction Loop, Infrared Receiver)"
+        );
+        final var parentFlag = getFlagByName(
+            response,
+            "Hearing Enhancement System (Hearing/Induction Loop, Infrared Receiver)"
+        );
+
+        assertIterableEquals(expectedPath, getFlagByCode(parentFlag, "RA0043").getPath());
+        assertIterableEquals(expectedPath, getFlagByCode(parentFlag, "RA0044").getPath());
+        assertIterableEquals(expectedPath, getFlagByCode(parentFlag, "RA0045").getPath());
+        assertIterableEquals(expectedPath, getFlagByCode(parentFlag, "OT0001").getPath());
     }
 
     private static void assertChildFlagsHavePopulatedCodePath(List<FlagDetail> flagDetails) {
@@ -386,6 +415,29 @@ class RetrieveCaseFlagsIntegrationTest extends CdAuthorizationEnabledIntegration
         }
         return flagDetail.getChildFlags().stream()
             .map(childFlag -> getFlagByName(childFlag, name))
+            .filter(FlagDetail.class::isInstance)
+            .findFirst()
+            .orElse(null);
+    }
+
+    private static FlagDetail getFlagByCode(CaseFlag caseFlag, String flagCode) {
+        return caseFlag.getFlags().stream()
+            .flatMap(flag -> flag.getFlagDetails().stream())
+            .map(flagDetail -> getFlagByCode(flagDetail, flagCode))
+            .filter(FlagDetail.class::isInstance)
+            .findFirst()
+            .orElseThrow();
+    }
+
+    private static FlagDetail getFlagByCode(FlagDetail flagDetail, String flagCode) {
+        if (flagCode.equals(flagDetail.getFlagCode())) {
+            return flagDetail;
+        }
+        if (flagDetail.getChildFlags() == null) {
+            return null;
+        }
+        return flagDetail.getChildFlags().stream()
+            .map(childFlag -> getFlagByCode(childFlag, flagCode))
             .filter(FlagDetail.class::isInstance)
             .findFirst()
             .orElse(null);
