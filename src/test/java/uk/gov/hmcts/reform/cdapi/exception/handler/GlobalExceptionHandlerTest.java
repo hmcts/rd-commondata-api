@@ -106,6 +106,46 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void should_handle_serialization_exception_when_cause_is_not_databind() {
+        when(httpMessageNotReadableException.getCause()).thenReturn(new IllegalStateException("not jackson"));
+
+        ResponseEntity<Object> responseEntity =
+                globalExceptionHandler.customSerializationError(httpMessageNotReadableException);
+
+        ErrorResponse errorResponse = getErrorResponse(responseEntity);
+        assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(errorResponse.getErrorMessage()).isEqualTo(" in invalid format");
+    }
+
+    @Test
+    void should_handle_serialization_exception_when_databind_path_is_null() {
+        DatabindException databindException = mock(DatabindException.class);
+        when(databindException.getPath()).thenReturn(null);
+        when(httpMessageNotReadableException.getCause()).thenReturn(databindException);
+
+        ResponseEntity<Object> responseEntity =
+                globalExceptionHandler.customSerializationError(httpMessageNotReadableException);
+
+        ErrorResponse errorResponse = getErrorResponse(responseEntity);
+        assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(errorResponse.getErrorMessage()).isEqualTo(" in invalid format");
+    }
+
+    @Test
+    void should_handle_serialization_exception_when_databind_path_is_empty() {
+        DatabindException databindException = mock(DatabindException.class);
+        when(databindException.getPath()).thenReturn(List.of());
+        when(httpMessageNotReadableException.getCause()).thenReturn(databindException);
+
+        ResponseEntity<Object> responseEntity =
+                globalExceptionHandler.customSerializationError(httpMessageNotReadableException);
+
+        ErrorResponse errorResponse = getErrorResponse(responseEntity);
+        assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(errorResponse.getErrorMessage()).isEqualTo(" in invalid format");
+    }
+
+    @Test
     void should_handle_forbidden_exception() {
         java.nio.file.AccessDeniedException exception =
                 new java.nio.file.AccessDeniedException("Access Denied");
