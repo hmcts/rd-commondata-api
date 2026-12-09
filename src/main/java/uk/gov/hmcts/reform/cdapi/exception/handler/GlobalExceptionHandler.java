@@ -1,6 +1,5 @@
 package uk.gov.hmcts.reform.cdapi.exception.handler;
 
-import com.fasterxml.jackson.databind.JsonMappingException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -14,6 +13,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import tools.jackson.databind.DatabindException;
 import uk.gov.hmcts.reform.cdapi.controllers.constant.ErrorConstants;
 import uk.gov.hmcts.reform.cdapi.exception.CommonDataApiException;
 import uk.gov.hmcts.reform.cdapi.exception.ErrorResponse;
@@ -74,9 +74,10 @@ public class GlobalExceptionHandler {
         HttpMessageNotReadableException ex) {
 
         String field = "";
-        if (ex.getCause() != null) {
-            JsonMappingException jme = (JsonMappingException) ex.getCause();
-            field = jme.getPath().get(0).getFieldName();
+        if (ex.getCause() instanceof DatabindException databindException
+            && databindException.getPath() != null
+            && !databindException.getPath().isEmpty()) {
+            field = databindException.getPath().get(0).getPropertyName();
         }
         var errorDetails = new ErrorResponse(BAD_REQUEST.value(), BAD_REQUEST.getReasonPhrase(),
                                              field + " in invalid format",

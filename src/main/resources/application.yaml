@@ -20,8 +20,6 @@ spring:
     properties:
       hibernate:
         jdbc:
-          lob:
-            non_contextual_creation: true
           time_zone: UTC
     #    default_schema: dbcommondata
     cache:
@@ -31,6 +29,10 @@ spring:
   flyway:
     enabled: true
     locations: ${COMMONDATA_DB:classpath:db/migration}
+  jackson:
+    # Temporary Boot 3 feature-default alignment; does not revive Jackson 2 databind annotations.
+    # Remove after Jackson 3 round trips are proven stable in AAT.
+    use-jackson2-defaults: true
   config:
     import: "optional:configtree:/mnt/secrets/rd/"
   main:

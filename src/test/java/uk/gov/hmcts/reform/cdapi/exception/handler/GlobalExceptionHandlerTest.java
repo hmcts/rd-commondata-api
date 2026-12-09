@@ -1,6 +1,5 @@
 package uk.gov.hmcts.reform.cdapi.exception.handler;
 
-import com.fasterxml.jackson.databind.JsonMappingException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -11,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.client.HttpClientErrorException;
+import tools.jackson.databind.DatabindException;
 import uk.gov.hmcts.reform.cdapi.exception.CommonDataApiException;
 import uk.gov.hmcts.reform.cdapi.exception.ErrorResponse;
 import uk.gov.hmcts.reform.cdapi.exception.ForbiddenException;
@@ -81,15 +81,12 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void should_handle_invalid_serialization_exception() {
-        JsonMappingException jsonMappingException =
-                mock(JsonMappingException.class);
+        DatabindException databindException = mock(DatabindException.class);
+        DatabindException.Reference reference = mock(DatabindException.Reference.class);
 
-        JsonMappingException.Reference reference =
-                mock(JsonMappingException.Reference.class);
-
-        when(reference.getFieldName()).thenReturn("field");
-        when(jsonMappingException.getPath()).thenReturn(List.of(reference));
-        when(httpMessageNotReadableException.getCause()).thenReturn(jsonMappingException);
+        when(reference.getPropertyName()).thenReturn("field");
+        when(databindException.getPath()).thenReturn(List.of(reference));
+        when(httpMessageNotReadableException.getCause()).thenReturn(databindException);
 
         ResponseEntity<Object> responseEntity =
                 globalExceptionHandler.customSerializationError(
@@ -99,6 +96,7 @@ class GlobalExceptionHandlerTest {
         ErrorResponse errorResponse = getErrorResponse(responseEntity);
 
         assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(errorResponse.getErrorMessage()).isEqualTo("field in invalid format");
         assertThat(errorResponse.getTimeStamp()).isNotBlank();
 
         assertThat(LocalDateTime.parse(
@@ -174,8 +172,6 @@ class GlobalExceptionHandlerTest {
 
         ResponseEntity<Object> responseEntity =
                 globalExceptionHandler.getExceptionError(exception);
-
-        ErrorResponse errorResponse = getErrorResponse(responseEntity);
 
         assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
     }

@@ -1,18 +1,17 @@
 package uk.gov.hmcts.reform.cdapi.client;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 import lombok.extern.slf4j.Slf4j;
 import net.serenitybdd.rest.SerenityRest;
 import org.springframework.http.HttpStatus;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 import uk.gov.hmcts.reform.cdapi.controllers.response.Categories;
 import uk.gov.hmcts.reform.cdapi.exception.ErrorResponse;
 import uk.gov.hmcts.reform.cdapi.idam.IdamOpenIdClient;
 import uk.gov.hmcts.reform.cdapi.util.ErrorInvalidRequestResponse;
 
-import java.io.IOException;
 import java.util.Arrays;
 
 import static org.apache.commons.lang3.ObjectUtils.isEmpty;
@@ -22,7 +21,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 @Slf4j
 public class CommonDataApiClient {
 
-    private static final ObjectMapper mapper = new ObjectMapper();
+    private static final JsonMapper mapper = JsonMapper.builder().build();
 
     private static final String SERVICE_HEADER = "ServiceAuthorization";
     private static final String AUTHORIZATION_HEADER = "Authorization";
@@ -182,7 +181,7 @@ public class CommonDataApiClient {
     }
 
     @SuppressWarnings("unused")
-    private JsonNode parseJson(String jsonString) throws IOException {
+    private JsonNode parseJson(String jsonString) {
         return mapper.readTree(jsonString);
     }
 
