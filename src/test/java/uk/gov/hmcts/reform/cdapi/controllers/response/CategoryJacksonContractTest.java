@@ -3,15 +3,14 @@ package uk.gov.hmcts.reform.cdapi.controllers.response;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
-import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import tools.jackson.databind.json.JsonMapper;
 import uk.gov.hmcts.reform.cdapi.config.JacksonConfiguration;
+import uk.gov.hmcts.reform.cdapi.config.WebMvcTestOAuth2Exclusions;
 import uk.gov.hmcts.reform.cdapi.controllers.CrdApiController;
 import uk.gov.hmcts.reform.cdapi.exception.handler.GlobalExceptionHandler;
 import uk.gov.hmcts.reform.cdapi.service.impl.CrdServiceImpl;
@@ -28,8 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * Golden / negative naming proof that LOV categories stay snake_case under Jackson 3.
  */
-@WebMvcTest
-@WithMockUser
+@WebMvcTestOAuth2Exclusions
 @ContextConfiguration(classes = {
     CrdApiController.class,
     GlobalExceptionHandler.class,
