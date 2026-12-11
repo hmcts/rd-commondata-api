@@ -8,6 +8,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ActiveProfiles;
+import uk.gov.hmcts.reform.cdapi.client.CommonDataApiClient;
 import uk.gov.hmcts.reform.cdapi.controllers.response.Categories;
 import uk.gov.hmcts.reform.cdapi.domain.CaseFlag;
 import uk.gov.hmcts.reform.cdapi.exception.ErrorResponse;
@@ -115,7 +116,7 @@ class CommonDataApiFunctionalTest extends AuthorizationFunctionalTest {
             commonDataApiClient.retrieveCategoriesByCategoryIdSuccess(PATH_LOV, "CaseLinkingReasonCode");
 
         if (OK.value() == response.getStatusCode()) {
-            var categories = response.getBody().as(Categories.class);
+            var categories = CommonDataApiClient.readBody(response, Categories.class);
             assertNotNull(categories);
             assertThat(categories.getListOfCategory()).hasSizeGreaterThan(1);
             categories.getListOfCategory().forEach(h -> assertEquals("CaseLinkingReasonCode", h.getCategoryKey()));
@@ -138,7 +139,7 @@ class CommonDataApiFunctionalTest extends AuthorizationFunctionalTest {
                 + "isChildRequired=y&key=CLRC004");
 
         if (OK.value() == response.getStatusCode()) {
-            var categories = response.getBody().as(Categories.class);
+            var categories = CommonDataApiClient.readBody(response, Categories.class);
             assertNotNull(categories);
             assertThat(categories.getListOfCategory()).hasSizeGreaterThan(0);
             categories.getListOfCategory().forEach(h -> assertEquals("HearingSubChannel", h.getCategoryKey()));
@@ -161,7 +162,7 @@ class CommonDataApiFunctionalTest extends AuthorizationFunctionalTest {
                 + "isChildRequired=y&parentKey=CLRC013");
 
         if (OK.value() == response.getStatusCode()) {
-            var categories = response.getBody().as(Categories.class);
+            var categories = CommonDataApiClient.readBody(response, Categories.class);
             assertNotNull(categories);
             categories.getListOfCategory().forEach(h -> assertEquals("CaseLinkingReasonCode", h.getCategoryKey()));
             assertThat(categories.getListOfCategory()).hasSize(0);
@@ -181,7 +182,7 @@ class CommonDataApiFunctionalTest extends AuthorizationFunctionalTest {
                 + "isChildRequired=n&key=CLRC013");
 
         if (OK.value() == response.getStatusCode()) {
-            var categories = response.getBody().as(Categories.class);
+            var categories = CommonDataApiClient.readBody(response, Categories.class);
             assertNotNull(categories);
             categories.getListOfCategory().forEach(h -> assertEquals("CaseLinkingReasonCode", h.getCategoryKey()));
             assertThat(categories.getListOfCategory()).hasSizeGreaterThan(0);
@@ -288,7 +289,7 @@ class CommonDataApiFunctionalTest extends AuthorizationFunctionalTest {
                 + "isChildRequired=y&serviceId=BBA3&key=RESP");
 
         if (OK.value() == response.getStatusCode()) {
-            var categories = response.getBody().as(Categories.class);
+            var categories = CommonDataApiClient.readBody(response, Categories.class);
             assertNotNull(categories);
             categories.getListOfCategory().forEach(h -> assertEquals("EntityRoleCode", h.getCategoryKey()));
             assertThat(categories.getListOfCategory()).hasSizeGreaterThan(0);
@@ -310,7 +311,7 @@ class CommonDataApiFunctionalTest extends AuthorizationFunctionalTest {
                 + "isChildRequired=n&serviceId=BBA3");
 
         if (OK.value() == response.getStatusCode()) {
-            var categories = response.getBody().as(Categories.class);
+            var categories = CommonDataApiClient.readBody(response, Categories.class);
             assertNotNull(categories);
             categories.getListOfCategory().forEach(h -> assertEquals("HearingSubChannel", h.getCategoryKey()));
             assertThat(categories.getListOfCategory()).hasSizeGreaterThan(0);
@@ -327,7 +328,7 @@ class CommonDataApiFunctionalTest extends AuthorizationFunctionalTest {
         Response response =
             commonDataApiClient.retrieveCategoriesByCategoryIdSuccess(PATH_LOV, PARAM_LISTING_STATUS_WITH_SERVICE_ID);
         if (OK.value() == response.getStatusCode()) {
-            var categories = response.getBody().as(Categories.class);
+            var categories = CommonDataApiClient.readBody(response, Categories.class);
             assertNotNull(categories);
             assertThat(categories.getListOfCategory()).hasSizeGreaterThan(1);
             categories.getListOfCategory().forEach(h -> assertEquals("ListingStatus", h.getCategoryKey()));
@@ -346,7 +347,7 @@ class CommonDataApiFunctionalTest extends AuthorizationFunctionalTest {
                 PARAM_LISTING_STATUS_WITH_EMPTY_SERVICE_ID
             );
         if (OK.value() == response.getStatusCode()) {
-            var categories = response.getBody().as(Categories.class);
+            var categories = CommonDataApiClient.readBody(response, Categories.class);
             assertNotNull(categories);
             assertThat(categories.getListOfCategory()).hasSizeGreaterThan(1);
             categories.getListOfCategory().forEach(h -> assertEquals("ListingStatus", h.getCategoryKey()));
