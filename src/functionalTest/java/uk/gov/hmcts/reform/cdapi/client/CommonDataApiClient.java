@@ -1,18 +1,18 @@
 package uk.gov.hmcts.reform.cdapi.client;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 import lombok.extern.slf4j.Slf4j;
 import net.serenitybdd.rest.SerenityRest;
 import org.springframework.http.HttpStatus;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import uk.gov.hmcts.reform.cdapi.config.JacksonConfiguration;
 import uk.gov.hmcts.reform.cdapi.controllers.response.Categories;
 import uk.gov.hmcts.reform.cdapi.exception.ErrorResponse;
 import uk.gov.hmcts.reform.cdapi.idam.IdamOpenIdClient;
 import uk.gov.hmcts.reform.cdapi.util.ErrorInvalidRequestResponse;
 
-import java.io.IOException;
 import java.util.Arrays;
 
 import static org.apache.commons.lang3.ObjectUtils.isEmpty;
@@ -22,7 +22,9 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 @Slf4j
 public class CommonDataApiClient {
 
-    private static final ObjectMapper mapper = new ObjectMapper();
+    // Same Jackson 3 settings as the service. Rest Assured's own .as(...) uses Jackson 2, which ignores
+    // the Jackson 3 @JsonNaming on response models (e.g. Category) and fails on snake_case fields.
+    private static final JsonMapper mapper = JacksonConfiguration.configure(JsonMapper.builder()).build();
 
     private static final String SERVICE_HEADER = "ServiceAuthorization";
     private static final String AUTHORIZATION_HEADER = "Authorization";
@@ -58,11 +60,9 @@ public class CommonDataApiClient {
             .assertThat()
             .statusCode(expectedStatus.value());
         if (expectedStatus.is2xxSuccessful()) {
-            return response
-                .getBody()
-                .as(clazz);
+            return readBody(response, clazz);
         } else {
-            return response.getBody().as(ErrorResponse.class);
+            return readBody(response, ErrorResponse.class);
         }
     }
 
@@ -77,7 +77,7 @@ public class CommonDataApiClient {
         if (expectedStatus.is2xxSuccessful()) {
             return response.getBody();
         } else {
-            return response.getBody().as(ErrorResponse.class);
+            return readBody(response, ErrorResponse.class);
         }
     }
 
@@ -90,9 +90,9 @@ public class CommonDataApiClient {
             .assertThat()
             .statusCode(expectedStatus.value());
         if (expectedStatus.is2xxSuccessful()) {
-            return Arrays.asList(response.getBody().as(Categories[].class));
+            return Arrays.asList(readBody(response, Categories[].class));
         } else {
-            return response.getBody().as(ErrorInvalidRequestResponse.class);
+            return readBody(response, ErrorInvalidRequestResponse.class);
         }
     }
 
@@ -105,9 +105,9 @@ public class CommonDataApiClient {
             .assertThat()
             .statusCode(expectedStatus.value());
         if (expectedStatus.is2xxSuccessful()) {
-            return Arrays.asList(response.getBody().as(Categories[].class));
+            return Arrays.asList(readBody(response, Categories[].class));
         } else {
-            return response.getBody().as(ErrorResponse.class);
+            return readBody(response, ErrorResponse.class);
         }
     }
 
@@ -181,8 +181,12 @@ public class CommonDataApiClient {
             .header(AUTHORIZATION_HEADER, "Bearer " + idamOpenIdClient.getcwdAdminOpenIdToken("crd-admin"));
     }
 
+    public static <T> T readBody(Response response, Class<T> type) {
+        return mapper.readValue(response.getBody().asString(), type);
+    }
+
     @SuppressWarnings("unused")
-    private JsonNode parseJson(String jsonString) throws IOException {
+    private JsonNode parseJson(String jsonString) {
         return mapper.readTree(jsonString);
     }
 

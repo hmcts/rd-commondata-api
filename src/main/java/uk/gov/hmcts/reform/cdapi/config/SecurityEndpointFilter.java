@@ -23,15 +23,14 @@ public class SecurityEndpointFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
         } catch (Exception e) {
             Throwable throwable = e.getCause();
-            if (throwable instanceof FeignException.FeignClientException feignClientException) {
-                response.setStatus(feignClientException.status());
-                return;
-            } else if (e instanceof UnauthorizedException) {
+            if (e instanceof UnauthorizedException || throwable instanceof UnauthorizedException) {
                 log.error("Authorisation exception", e);
-                response.sendError(HttpStatus.FORBIDDEN.value(), "Access Denied");
-                return;
+                response.sendError(HttpStatus.UNAUTHORIZED.value(), "Access Denied");
+            } else if (throwable instanceof FeignException.FeignClientException feignClientException) {
+                response.setStatus(feignClientException.status());
+            } else {
+                throw e;
             }
-            throw e;
         }
     }
 }

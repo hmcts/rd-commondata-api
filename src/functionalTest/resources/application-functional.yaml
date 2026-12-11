@@ -11,3 +11,13 @@ idam.auth.clientId: ${OAUTH2_CLIENT_ID:rd-professional-api}
 idam.auth.redirectUrl: ${OAUTH2_REDIRECT_URI:https://rd-professional-api-aat.service.core-compute-aat.internal/oauth2redirect}
 s2s-secret: ${COMMONDATA_API_S2S_SECRET:}
 
+# Functional suite calls the deployed TEST_URL; do not start an embedded web server.
+spring:
+  main:
+    web-application-type: none
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+      - org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration
+      - org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration
+

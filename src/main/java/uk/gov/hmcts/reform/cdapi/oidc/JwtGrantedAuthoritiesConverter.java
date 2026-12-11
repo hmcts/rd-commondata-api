@@ -1,6 +1,7 @@
 package uk.gov.hmcts.reform.cdapi.oidc;
 
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.core.GrantedAuthority;
@@ -17,11 +18,14 @@ import java.util.List;
 import static org.springframework.security.oauth2.core.endpoint.OAuth2ParameterNames.ACCESS_TOKEN;
 
 /**
- * This class is used to parse the JWT Access token and returns the user info with GrantedAuthorities.
- * If GrantedAuthorities present in the token request will pass to the respective controller api methods
- * otherwise it displays unauthorised error message .
+ * Parses the JWT access token and loads IDAM roles as Spring authorities.
+ * Controllers only require an authenticated principal; roles are enrichment.
+ * IDAM userinfo failures must not fail the request after the JWT has already
+ * been signature/issuer validated — otherwise Boot 4 Feign/IdAM client faults
+ * surface as HTTP 403 via {@code SecurityEndpointFilter}.
  */
 @Component
+@Slf4j
 public class JwtGrantedAuthoritiesConverter implements Converter<Jwt, Collection<GrantedAuthority>> {
 
     public static final String TOKEN_NAME = "tokenName";
@@ -33,19 +37,20 @@ public class JwtGrantedAuthoritiesConverter implements Converter<Jwt, Collection
         this.idamRepository = idamRepository;
     }
 
-    /**
-     * This method is used to parse the JWT Access token and returns the user info with authorities.
-     */
     @Override
     public Collection<GrantedAuthority> convert(Jwt jwt) {
 
         List<GrantedAuthority> authorities = new ArrayList<>();
         if (Boolean.TRUE.equals(jwt.hasClaim(TOKEN_NAME)) && jwt.getClaim(TOKEN_NAME).equals(ACCESS_TOKEN)) {
-            UserInfo userInfo = idamRepository.getUserInfo(jwt.getTokenValue());
-            if (!CollectionUtils.isEmpty(userInfo.getRoles())) {
-                authorities = extractAuthorityFromClaims(userInfo.getRoles());
+            try {
+                UserInfo userInfo = idamRepository.getUserInfo(jwt.getTokenValue());
+                if (userInfo != null && !CollectionUtils.isEmpty(userInfo.getRoles())) {
+                    authorities = extractAuthorityFromClaims(userInfo.getRoles());
+                }
+            } catch (RuntimeException ex) {
+                log.error("Failed to enrich authorities from IDAM userinfo; "
+                    + "continuing with authenticated JWT only", ex);
             }
-
         }
         return authorities;
     }
