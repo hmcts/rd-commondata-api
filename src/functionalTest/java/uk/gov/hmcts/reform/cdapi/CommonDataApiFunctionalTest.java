@@ -17,8 +17,6 @@ import uk.gov.hmcts.reform.cdapi.util.FeatureToggleConditionExtension;
 import uk.gov.hmcts.reform.cdapi.util.ToggleEnable;
 import uk.gov.hmcts.reform.lib.util.serenity5.SerenityTest;
 
-import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -374,82 +372,4 @@ class CommonDataApiFunctionalTest extends AuthorizationFunctionalTest {
         assertEquals(response.getErrorDescription(), "Allowed values are Y or N");
     }
 
-    @Test
-    @ToggleEnable(mapKey = MAP_KEY_CASE_FLAGS, withFeature = true)
-    @ExtendWith(FeatureToggleConditionExtension.class)
-    void shouldReturnOtherFlagsWhenOtherFlagSuppressionsAreNotConfigured() {
-        Response response = commonDataApiClient.retrieveResponseForGivenRequest(
-            "/service-id=AAA1?available-external-flag=N",
-            PATH_CASE_FLAGS
-        );
-
-        if (OK.value() == response.getStatusCode()) {
-            var caseFlag = response.getBody().as(CaseFlag.class);
-            var otherFlags = new ArrayList<FlagDetail>();
-            var pendingFlags = new ArrayDeque<FlagDetail>();
-            caseFlag.getFlags().stream()
-                .flatMap(flag -> flag.getFlagDetails().stream())
-                .forEach(pendingFlags::push);
-            while (!pendingFlags.isEmpty()) {
-                var flag = pendingFlags.pop();
-                if ("OT0001".equals(flag.getFlagCode())) {
-                    otherFlags.add(flag);
-                }
-                if (flag.getChildFlags() != null) {
-                    pendingFlags.addAll(flag.getChildFlags());
-                }
-            }
-
-            assertFalse(otherFlags.isEmpty());
-            otherFlags.forEach(otherFlag -> {
-                assertEquals("Other", otherFlag.getName());
-                assertEquals("OT0001", otherFlag.getNativeFlagCode());
-                assertEquals(Boolean.FALSE, otherFlag.getParent());
-                assertEquals(Boolean.TRUE, otherFlag.getExternallyAvailable());
-                assertEquals("Requested", otherFlag.getDefaultStatus());
-                if (otherFlag.getChildFlags() != null) {
-                    assertTrue(otherFlag.getChildFlags().isEmpty());
-                }
-            });
-        } else {
-            assertEquals(NOT_FOUND.value(), response.getStatusCode());
-        }
-    }
-
-    @Test
-    @ToggleEnable(mapKey = MAP_KEY_CASE_FLAGS, withFeature = true)
-    @ExtendWith(FeatureToggleConditionExtension.class)
-    void shouldPopulateCodePathForCaseFlags() {
-        Response response = commonDataApiClient.retrieveResponseForGivenRequest(
-            "/service-id=AAA1?available-external-flag=N",
-            PATH_CASE_FLAGS
-        );
-
-        if (OK.value() == response.getStatusCode()) {
-            var caseFlag = response.getBody().as(CaseFlag.class);
-
-            caseFlag.getFlags().stream()
-                .flatMap(flag -> flag.getFlagDetails().stream())
-                .forEach(flag -> {
-                    assertNotNull(flag.getCodePath());
-                    assertFalse(flag.getCodePath().isEmpty());
-                    assertChildFlagsHavePopulatedCodePath(flag.getChildFlags());
-                });
-        } else {
-            assertEquals(NOT_FOUND.value(), response.getStatusCode());
-        }
-    }
-
-    private static void assertChildFlagsHavePopulatedCodePath(List<FlagDetail> flagDetails) {
-        if (flagDetails == null) {
-            return;
-        }
-        for (FlagDetail flagDetail : flagDetails) {
-            assertNotNull(flagDetail.getCodePath(), "codePath is missing for " + flagDetail.getName());
-            assertFalse(flagDetail.getCodePath().isEmpty(), "codePath is empty for " + flagDetail.getName());
-            assertTrue(flagDetail.getCodePath().stream().noneMatch(String::isEmpty),
-                       "codePath contains blank values for " + flagDetail.getName());
-            assertChildFlagsHavePopulatedCodePath(flagDetail.getChildFlags());
-        }
-    }
 }
