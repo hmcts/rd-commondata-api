@@ -17,6 +17,8 @@ import uk.gov.hmcts.reform.cdapi.util.FeatureToggleConditionExtension;
 import uk.gov.hmcts.reform.cdapi.util.ToggleEnable;
 import uk.gov.hmcts.reform.lib.util.serenity5.SerenityTest;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -383,7 +385,32 @@ class CommonDataApiFunctionalTest extends AuthorizationFunctionalTest {
 
         if (OK.value() == response.getStatusCode()) {
             var caseFlag = response.getBody().as(CaseFlag.class);
-            assertTrue(countFlagsByCode(caseFlag, "OT0001") > 0);
+            var otherFlags = new ArrayList<FlagDetail>();
+            var pendingFlags = new ArrayDeque<FlagDetail>();
+            caseFlag.getFlags().stream()
+                .flatMap(flag -> flag.getFlagDetails().stream())
+                .forEach(pendingFlags::push);
+            while (!pendingFlags.isEmpty()) {
+                var flag = pendingFlags.pop();
+                if ("OT0001".equals(flag.getFlagCode())) {
+                    otherFlags.add(flag);
+                }
+                if (flag.getChildFlags() != null) {
+                    pendingFlags.addAll(flag.getChildFlags());
+                }
+            }
+
+            assertFalse(otherFlags.isEmpty());
+            otherFlags.forEach(otherFlag -> {
+                assertEquals("Other", otherFlag.getName());
+                assertEquals("OT0001", otherFlag.getNativeFlagCode());
+                assertEquals(Boolean.FALSE, otherFlag.getParent());
+                assertEquals(Boolean.TRUE, otherFlag.getExternallyAvailable());
+                assertEquals("Requested", otherFlag.getDefaultStatus());
+                if (otherFlag.getChildFlags() != null) {
+                    assertTrue(otherFlag.getChildFlags().isEmpty());
+                }
+            });
         } else {
             assertEquals(NOT_FOUND.value(), response.getStatusCode());
         }
@@ -425,48 +452,4 @@ class CommonDataApiFunctionalTest extends AuthorizationFunctionalTest {
             assertChildFlagsHavePopulatedCodePath(flagDetail.getChildFlags());
         }
     }
-
-    private static long countFlagsByCode(CaseFlag caseFlag, String flagCode) {
-        return caseFlag.getFlags().stream()
-            .flatMap(flag -> flag.getFlagDetails().stream())
-            .mapToLong(flagDetail -> countFlagsByCode(flagDetail, flagCode))
-            .sum();
-    }
-
-    private static long countFlagsByCode(FlagDetail flagDetail, String flagCode) {
-        long currentCount = flagCode.equals(flagDetail.getFlagCode()) ? 1 : 0;
-        if (flagDetail.getChildFlags() == null) {
-            return currentCount;
-        }
-        return currentCount + flagDetail.getChildFlags().stream()
-            .mapToLong(childFlag -> countFlagsByCode(childFlag, flagCode))
-            .sum();
-    }
-
-    private static FlagDetail getFlagByName(CaseFlag response, String name) {
-        return response.getFlags().get(0).getFlagDetails().stream()
-            .map(flagDetail -> getFlagByName(flagDetail, name))
-            .filter(FlagDetail.class::isInstance)
-            .findFirst()
-            .orElseThrow();
-    }
-
-    private static FlagDetail getFlagByName(FlagDetail flagDetail, String name) {
-        if (name.equals(flagDetail.getName())) {
-            return flagDetail;
-        }
-        if (flagDetail.getChildFlags() == null) {
-            return null;
-        }
-        return flagDetail.getChildFlags().stream()
-            .map(childFlag -> getFlagByName(childFlag, name))
-            .filter(FlagDetail.class::isInstance)
-            .findFirst()
-            .orElse(null);
-    }
-
-    private static boolean containsImmediateFlagCode(List<FlagDetail> flagDetails, String flagCode) {
-        return flagDetails.stream().anyMatch(flagDetail -> flagCode.equals(flagDetail.getFlagCode()));
-    }
-
 }
