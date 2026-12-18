@@ -1,6 +1,5 @@
 package uk.gov.hmcts.reform.cdapi;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.jayway.jsonpath.JsonPath;
 import com.jayway.jsonpath.PathNotFoundException;
 import org.junit.jupiter.api.Test;
@@ -36,8 +35,7 @@ class RetrieveCaseFlagsIntegrationTest extends CdAuthorizationEnabledIntegration
 
     @ParameterizedTest
     @ValueSource(strings = {"AAA1", "XXXX"})
-    void shouldRetrieveCaseFlagForServiceIdWithStatusCode_200(String serviceId)
-        throws JsonProcessingException {
+    void shouldRetrieveCaseFlagForServiceIdWithStatusCode_200(String serviceId) {
 
         final var response = (CaseFlag) commonDataApiClient
             .retrieveCaseFlagsByServiceId(serviceId, CaseFlag.class, path);
@@ -53,8 +51,7 @@ class RetrieveCaseFlagsIntegrationTest extends CdAuthorizationEnabledIntegration
 
     @ParameterizedTest
     @ValueSource(strings = {"party", "case"})
-    void shouldRetrieveCaseFlagForServiceIdFlagTypeAsParty(String serviceId)
-        throws JsonProcessingException {
+    void shouldRetrieveCaseFlagForServiceIdFlagTypeAsParty(String serviceId) {
 
         final var response = (CaseFlag) commonDataApiClient.retrieveCaseFlagsByServiceId(
             "AAA1" + "?flag-type=" + serviceId + "&available-external-flag=N",
@@ -70,8 +67,7 @@ class RetrieveCaseFlagsIntegrationTest extends CdAuthorizationEnabledIntegration
     @ParameterizedTest
     @ValueSource(strings = {"hello", "case"})
     @SuppressWarnings("unchecked")
-    void shouldRetrieveCaseFlagForServiceIdWithStatusCode_400(String serviceId)
-        throws JsonProcessingException {
+    void shouldRetrieveCaseFlagForServiceIdWithStatusCode_400(String serviceId) {
 
         var errorResponseMap = commonDataApiClient.retrieveCaseFlagsByServiceId(
             "XXXX?flag-type=" + serviceId,
@@ -89,8 +85,7 @@ class RetrieveCaseFlagsIntegrationTest extends CdAuthorizationEnabledIntegration
 
     @Test
     @SuppressWarnings("unchecked")
-    void shouldRetrieveCaseFlagForWelshRequiredasWithStatusCode_404()
-        throws JsonProcessingException {
+    void shouldRetrieveCaseFlagForWelshRequiredasWithStatusCode_404() {
 
         var errorResponseMap = commonDataApiClient.retrieveCaseFlagsByServiceId(
             "XXXX?flag-type=case&welsh-required=y",
@@ -103,8 +98,7 @@ class RetrieveCaseFlagsIntegrationTest extends CdAuthorizationEnabledIntegration
 
     @Test
     @SuppressWarnings("unchecked")
-    void shouldRetrieveCaseFlagForWelshRequiredFlagWithNStatusCode_200()
-        throws JsonProcessingException {
+    void shouldRetrieveCaseFlagForWelshRequiredFlagWithNStatusCode_200() {
         final var response = (CaseFlag) commonDataApiClient.retrieveCaseFlagsByServiceId(
             "AAA1" + "?available-external-flag=n&welsh-required=n",
             CaseFlag.class,
@@ -172,8 +166,7 @@ class RetrieveCaseFlagsIntegrationTest extends CdAuthorizationEnabledIntegration
     }
 
     @Test
-    void shouldRetrieveCaseFlagForWelshRequiredFlagWithYStatusCode_200()
-        throws JsonProcessingException {
+    void shouldRetrieveCaseFlagForWelshRequiredFlagWithYStatusCode_200() {
         final var response = (CaseFlag) commonDataApiClient.retrieveCaseFlagsByServiceId(
             "AAA1" + "?available-external-flag=N&welsh-required=y",
             CaseFlag.class,
@@ -184,7 +177,7 @@ class RetrieveCaseFlagsIntegrationTest extends CdAuthorizationEnabledIntegration
 
 
     @Test
-    void shouldReturnSuccessForRetrieveCaseFlagsByServiceIdWithWelshFlagIsY() throws JsonProcessingException {
+    void shouldReturnSuccessForRetrieveCaseFlagsByServiceIdWithWelshFlagIsY() {
         final var response = (CaseFlag) commonDataApiClient.retrieveCaseFlagsByServiceId(
             "AAA1?welsh-required=Y",
             CaseFlag.class,
@@ -194,8 +187,7 @@ class RetrieveCaseFlagsIntegrationTest extends CdAuthorizationEnabledIntegration
     }
 
     @Test
-    void shouldReturnSuccessForRetrieveCaseFlagsByServiceIdWithAvailableExternalFlagIsY_200()
-        throws JsonProcessingException {
+    void shouldReturnSuccessForRetrieveCaseFlagsByServiceIdWithAvailableExternalFlagIsY_200() {
         final var response = (CaseFlag) commonDataApiClient.retrieveCaseFlagsByServiceId(
             "AAA1?flag-type=party&available-external-flag=Y",
             CaseFlag.class,
@@ -223,7 +215,7 @@ class RetrieveCaseFlagsIntegrationTest extends CdAuthorizationEnabledIntegration
     }
 
     @Test
-    void shouldReturnOtherFlagsWhenNoOtherFlagSuppressionsConfigured() throws JsonProcessingException {
+    void shouldReturnOtherFlagsWhenNoOtherFlagSuppressionsConfigured() {
         final var response = (CaseFlag) commonDataApiClient.retrieveCaseFlagsByServiceId(
             "AAA1?available-external-flag=N",
             CaseFlag.class,
@@ -246,7 +238,7 @@ class RetrieveCaseFlagsIntegrationTest extends CdAuthorizationEnabledIntegration
 
 
     @Test
-    void shouldPopulateCodePathForChildFlags() throws JsonProcessingException {
+    void shouldPopulateCodePathForChildFlags() {
         final var response = (CaseFlag) commonDataApiClient.retrieveCaseFlagsByServiceId(
             "AAA1?available-external-flag=N",
             CaseFlag.class,
@@ -273,7 +265,7 @@ class RetrieveCaseFlagsIntegrationTest extends CdAuthorizationEnabledIntegration
     }
 
     @Test
-    void shouldPopulatePathForHearingEnhancementSystemFlags() throws JsonProcessingException {
+    void shouldPopulatePathForHearingEnhancementSystemFlags() {
         final var response = (CaseFlag) commonDataApiClient.retrieveCaseFlagsByServiceId(
             "AAA1?available-external-flag=N",
             CaseFlag.class,

@@ -1,6 +1,5 @@
 package uk.gov.hmcts.reform.cdapi;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import jxl.common.Assert;
 import net.serenitybdd.annotations.Description;
 import net.serenitybdd.annotations.WithTag;
@@ -36,8 +35,7 @@ public class RetrieveCategoriesIntegrationTest extends CdAuthorizationEnabledInt
 
     @Test
     @DisplayName("Retrieve categories with Parent and child nodes externalReference ")
-    void shouldRetrieveParentAndChildNodesWithExternalReferenceStatusCode200()
-        throws JsonProcessingException {
+    void shouldRetrieveParentAndChildNodesWithExternalReferenceStatusCode200() {
 
         final var response = (Categories)
             commonDataApiClient.retrieveCaseFlagsByServiceId("panelCategory?isChildRequired=Y&serviceId=BBA3",
@@ -94,8 +92,7 @@ public class RetrieveCategoriesIntegrationTest extends CdAuthorizationEnabledInt
 
     @Test
     @DisplayName("Retrieve categories with externalReference ")
-    void shouldRetrieveCategoriesWithExternalReferenceStatusCode200()
-        throws JsonProcessingException {
+    void shouldRetrieveCategoriesWithExternalReferenceStatusCode200() {
 
         final var response = (Categories)
             commonDataApiClient.retrieveCaseFlagsByServiceId("panelCategoryMember?serviceId=BBA3",
@@ -123,8 +120,7 @@ public class RetrieveCategoriesIntegrationTest extends CdAuthorizationEnabledInt
     @DisplayName("Retrieve categories without externalReference ")
     @Description("test to show that Json ignore did not pick up fields external_reference "
         + "and external_reference_type when they were empty")
-    void shouldRetrieveCategoriesWithOutExternalReferenceStatusCode200()
-        throws JsonProcessingException {
+    void shouldRetrieveCategoriesWithOutExternalReferenceStatusCode200() {
         final String response = (String)
             commonDataApiClient.retrieveCategoriesWithOutExternalReference("HearingChannel?serviceId=BBA3",
                                                              Categories.class, path);
@@ -144,8 +140,7 @@ public class RetrieveCategoriesIntegrationTest extends CdAuthorizationEnabledInt
 
     @Test
     @DisplayName("Retrieve categories for Child ")
-    void shouldRetrieveCategoriesForCategoryIdWithStatusCode200()
-        throws JsonProcessingException {
+    void shouldRetrieveCategoriesForCategoryIdWithStatusCode200() {
         final var response = (Categories)
             commonDataApiClient.retrieveCaseFlagsByServiceId("HearingSubChannel",
                                                              Categories.class, path
@@ -157,8 +152,7 @@ public class RetrieveCategoriesIntegrationTest extends CdAuthorizationEnabledInt
 
     @Test
     @DisplayName("Retrieve categories for Parent ")
-    void shouldRetrieveCategoriesForChildCategoryIdWithStatusCode200()
-        throws JsonProcessingException {
+    void shouldRetrieveCategoriesForChildCategoryIdWithStatusCode200() {
         final var response = (Categories)
             commonDataApiClient.retrieveCaseFlagsByServiceId("HearingChannel",
                                                              Categories.class, path
@@ -173,8 +167,7 @@ public class RetrieveCategoriesIntegrationTest extends CdAuthorizationEnabledInt
 
     @ParameterizedTest
     @ValueSource(strings = {"Y","N"})
-    void shouldRetrieveCategoriesWithAllParamsWithStatusCode200(String flag)
-        throws JsonProcessingException {
+    void shouldRetrieveCategoriesWithAllParamsWithStatusCode200(String flag) {
         final var response = (Categories)
             commonDataApiClient.retrieveCaseFlagsByServiceId("HearingSubChannel?serviceId=BBA3"
                                                              + "&parentCategory=HearingChannel&parentKey=telephone"
@@ -189,8 +182,7 @@ public class RetrieveCategoriesIntegrationTest extends CdAuthorizationEnabledInt
     @ParameterizedTest
     @ValueSource(strings = {"Y","N"})
     @DisplayName("Retrieve categories for Child with Parent Category")
-    void shouldRetrieveCategoriesWithParentCategory(String flag)
-        throws JsonProcessingException {
+    void shouldRetrieveCategoriesWithParentCategory(String flag) {
         final var response = (Categories)
             commonDataApiClient.retrieveCaseFlagsByServiceId("HearingSubChannel?parentCategory"
                                                                  + "=HearingChannel&isChildRequired=" + flag,
@@ -204,8 +196,7 @@ public class RetrieveCategoriesIntegrationTest extends CdAuthorizationEnabledInt
     @ParameterizedTest
     @ValueSource(strings = {"Y","N"})
     @DisplayName("Retrieve categories for Child with Parent Key")
-    void shouldRetrieveCategoriesWithParentKey(String flag)
-        throws JsonProcessingException {
+    void shouldRetrieveCategoriesWithParentKey(String flag) {
         final var response = (Categories)
             commonDataApiClient.retrieveCaseFlagsByServiceId("HearingSubChannel?parentKey"
                                                                  + "=telephone&isChildRequired=" + flag,
@@ -219,8 +210,7 @@ public class RetrieveCategoriesIntegrationTest extends CdAuthorizationEnabledInt
     @ParameterizedTest
     @ValueSource(strings = {"Y","N"})
     @DisplayName("Retrieve categories for Parent with serviceId")
-    void shouldRetrieveCategoriesWithServiceIdWithChildNodesForParents(String flag)
-        throws JsonProcessingException {
+    void shouldRetrieveCategoriesWithServiceIdWithChildNodesForParents(String flag) {
         final var response = (Categories)
             commonDataApiClient.retrieveCaseFlagsByServiceId("HearingChannel?serviceId=BBA3"
                                                                  + "&isChildRequired=" + flag,
@@ -240,8 +230,7 @@ public class RetrieveCategoriesIntegrationTest extends CdAuthorizationEnabledInt
     @ParameterizedTest
     @ValueSource(strings = {"Y","N"})
     @DisplayName("Retrieve categories for Child with serviceId")
-    void shouldRetrieveCategoriesWithServiceIdWithChildNodesForChild(String flag)
-        throws JsonProcessingException {
+    void shouldRetrieveCategoriesWithServiceIdWithChildNodesForChild(String flag) {
         final var response = (Categories)
             commonDataApiClient.retrieveCaseFlagsByServiceId("HearingSubChannel?serviceId=BBA3"
                                                                  + "&isChildRequired=" + flag,
@@ -255,8 +244,7 @@ public class RetrieveCategoriesIntegrationTest extends CdAuthorizationEnabledInt
 
     @Test
     @SuppressWarnings("unchecked")
-    void shouldThrowStatusCode404ForInvalidCategoryId()
-        throws JsonProcessingException {
+    void shouldThrowStatusCode404ForInvalidCategoryId() {
 
         var errorResponseMap = commonDataApiClient.retrieveCaseFlagsByServiceId(
             "abc", ErrorResponse.class, path);
@@ -266,8 +254,7 @@ public class RetrieveCategoriesIntegrationTest extends CdAuthorizationEnabledInt
 
     @Test
     @SuppressWarnings("unchecked")
-    void shouldThrowStatusCode404ForNullCategoryId()
-        throws JsonProcessingException {
+    void shouldThrowStatusCode404ForNullCategoryId() {
         var errorResponseMap = commonDataApiClient.retrieveCaseFlagsByServiceId(
             null,Map.class, path);
         assertNotNull(errorResponseMap);
@@ -307,8 +294,7 @@ public class RetrieveCategoriesIntegrationTest extends CdAuthorizationEnabledInt
     }
 
     @Test
-    void shouldRetrieveCategoriesWithEmptyServiceIdWithChildNodes()
-        throws JsonProcessingException {
+    void shouldRetrieveCategoriesWithEmptyServiceIdWithChildNodes() {
         final var response = (Categories)
             commonDataApiClient.retrieveCaseFlagsByServiceId("ListingStatus?"
                                                                  + "&isChildRequired=Y&serviceId=",
@@ -333,8 +319,7 @@ public class RetrieveCategoriesIntegrationTest extends CdAuthorizationEnabledInt
     }
 
     @Test
-    void shouldRetrieveCategoriesWithEmptyServiceIdWithoutChildNodes()
-        throws JsonProcessingException {
+    void shouldRetrieveCategoriesWithEmptyServiceIdWithoutChildNodes() {
         final var response = (Categories)
             commonDataApiClient.retrieveCaseFlagsByServiceId("EmptySubCategory?"
                                                                  + "&isChildRequired=Y&serviceId=",
@@ -360,8 +345,7 @@ public class RetrieveCategoriesIntegrationTest extends CdAuthorizationEnabledInt
     @DisplayName("Retrieve categories for empty ServiceId ")
     @ParameterizedTest
     @ValueSource(strings = {" ", "XXXX", "", "null"})
-    void retrieveCategoriesWithInvalidServiceIdWithStatusCode200(String serviceId)
-        throws JsonProcessingException {
+    void retrieveCategoriesWithInvalidServiceIdWithStatusCode200(String serviceId) {
         final var response = (Categories)
             commonDataApiClient.retrieveCaseFlagsByServiceId("CaseLinkingReasonCode?serviceId=" + serviceId,
                                                              Categories.class, path
@@ -376,8 +360,7 @@ public class RetrieveCategoriesIntegrationTest extends CdAuthorizationEnabledInt
     @Test
     @SuppressWarnings("unchecked")
     @DisplayName("Retrieve categories for null ServiceId ")
-    void retrieveCategoriesWithNullServiceIdWithStatusCode200()
-        throws JsonProcessingException {
+    void retrieveCategoriesWithNullServiceIdWithStatusCode200() {
         final var response = (Categories)
             commonDataApiClient.retrieveCaseFlagsByServiceId("CaseLinkingReasonCode?serviceId=" + null,
                                                              Categories.class, path
@@ -391,8 +374,7 @@ public class RetrieveCategoriesIntegrationTest extends CdAuthorizationEnabledInt
 
     @Test
     @DisplayName("Retrieve categories for valid ServiceId ")
-    void shouldRetrieveCategoriesWithValidServiceIdWithStatusCode200()
-        throws JsonProcessingException {
+    void shouldRetrieveCategoriesWithValidServiceIdWithStatusCode200() {
         final var response = (Categories)
             commonDataApiClient.retrieveCaseFlagsByServiceId("CaseLinkingReasonCode?serviceId=ABA3",
                                                              Categories.class, path
@@ -411,8 +393,7 @@ public class RetrieveCategoriesIntegrationTest extends CdAuthorizationEnabledInt
     @SuppressWarnings("unchecked")
     @DisplayName("Retrieve categories where Service Id provided does"
         + " not exist and no data exists with empty service ids for the category ")
-    void retrieveCategoriesWithNotExistingServiceIdAndResultEmptyWithStatusCode200()
-        throws JsonProcessingException {
+    void retrieveCategoriesWithNotExistingServiceIdAndResultEmptyWithStatusCode200() {
         final var response = (Categories)
             commonDataApiClient.retrieveCaseFlagsByServiceId("HearingChannel?serviceId='XXX'",
                                                              Categories.class, path);
@@ -426,8 +407,7 @@ public class RetrieveCategoriesIntegrationTest extends CdAuthorizationEnabledInt
     @SuppressWarnings("unchecked")
     @DisplayName("Retrieve categories where Service Id provided does"
         + " not exist and  data exists with empty service ids for the category and isChildRequired Y")
-    void retrieveCategoriesWithNotExistingServiceIdAndResultNotEmptyAndIsChildRequiredWithStatusCode200()
-        throws JsonProcessingException {
+    void retrieveCategoriesWithNotExistingServiceIdAndResultNotEmptyAndIsChildRequiredWithStatusCode200() {
         final var response = (Categories)
             commonDataApiClient.retrieveCaseFlagsByServiceId("caseSubType?isChildRequired=Y&serviceId='XXX'",
                                                              Categories.class, path);
@@ -442,8 +422,7 @@ public class RetrieveCategoriesIntegrationTest extends CdAuthorizationEnabledInt
     @SuppressWarnings("unchecked")
     @DisplayName("Retrieve categories where Service Id provided does"
         + " not exist and data exists with empty service ids for the category and isChildRequired N")
-    void retrieveCategoriesWithNotExistingServiceIdAndResultNotEmptyAndChildNotRequiredWithStatusCode200()
-        throws JsonProcessingException {
+    void retrieveCategoriesWithNotExistingServiceIdAndResultNotEmptyAndChildNotRequiredWithStatusCode200() {
         final var response = (Categories)
             commonDataApiClient.retrieveCaseFlagsByServiceId("CaseLinkingReasonCode?isChildRequired=N&serviceId='XXX'",
                                                              Categories.class, path);
@@ -458,8 +437,7 @@ public class RetrieveCategoriesIntegrationTest extends CdAuthorizationEnabledInt
     @SuppressWarnings("unchecked")
     @DisplayName("Retrieve categories where Service Id provided does"
         + " not exist and no data exists with empty service ids for the category and isChildRequired Y")
-    void retrieveCategoriesWithNotExistingServiceIdAndResultEmptyAnChildRequiredWithStatusCode200()
-        throws JsonProcessingException {
+    void retrieveCategoriesWithNotExistingServiceIdAndResultEmptyAnChildRequiredWithStatusCode200() {
         final var response = (Categories)
             commonDataApiClient.retrieveCaseFlagsByServiceId("HearingChannel?isChildRequired=Y&serviceId='XXX'",
                                                              Categories.class, path);
@@ -471,8 +449,7 @@ public class RetrieveCategoriesIntegrationTest extends CdAuthorizationEnabledInt
     @Test
     @DisplayName("Retrieve data when category id provided is null or blank or whitespace")
     @SuppressWarnings("unchecked")
-    void shouldThrowErrorWhenRetrievingDataForNotEsistingCategory()
-        throws JsonProcessingException {
+    void shouldThrowErrorWhenRetrievingDataForNotEsistingCategory() {
 
         var errorResponseMap = commonDataApiClient.retrieveCaseFlagsByServiceId(
             "XXXXX?isChildRequired=Y&serviceId='XXX'", ErrorResponse.class, path);
@@ -485,8 +462,7 @@ public class RetrieveCategoriesIntegrationTest extends CdAuthorizationEnabledInt
     @Test
     @DisplayName("Retrieve data when category id provided is null ")
     @SuppressWarnings("unchecked")
-    void shouldThrowErrorWhenRetrievingDataForNullCategory()
-        throws JsonProcessingException {
+    void shouldThrowErrorWhenRetrievingDataForNullCategory() {
 
         var errorResponseMap = commonDataApiClient.retrieveCaseFlagsByServiceId(
             null + "?isChildRequired=Y&serviceId='XXX'", ErrorResponse.class, path);

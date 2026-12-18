@@ -134,4 +134,19 @@ class JwtGrantedAuthoritiesConverterTest {
 
     }
 
+    @Test
+    void test_shouldReturnEmptyAuthoritiesWhenIdamUserInfoFails() {
+        when(jwtMock.hasClaim(anyString())).thenReturn(true);
+        when(jwtMock.getClaim(anyString())).thenReturn("access_token");
+        when(jwtMock.getTokenValue()).thenReturn("access_token");
+        when(idamRepositoryMock.getUserInfo(anyString()))
+            .thenThrow(new RuntimeException("IDAM userinfo unavailable"));
+
+        Collection<GrantedAuthority> authorities = converter.convert(jwtMock);
+
+        assertNotNull(authorities);
+        assertEquals(0, authorities.size());
+        verify(idamRepositoryMock, times(1)).getUserInfo(anyString());
+    }
+
 }

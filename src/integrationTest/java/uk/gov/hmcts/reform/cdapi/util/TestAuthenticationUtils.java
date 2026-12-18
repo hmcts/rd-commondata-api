@@ -14,6 +14,8 @@ import org.springframework.http.MediaType;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import static org.springframework.security.oauth2.core.endpoint.OAuth2ParameterNames.ACCESS_TOKEN;
 import static uk.gov.hmcts.reform.cdapi.config.FeatureConditionEvaluation.SERVICE_AUTHORIZATION;
@@ -36,16 +38,11 @@ public class TestAuthenticationUtils {
         }
     }
 
-    public static HttpHeaders getJwtHeaders(String issuer, boolean isExpired) throws Exception {
-
-        HttpHeaders headers = new HttpHeaders();
-
-        headers.setBearerAuth(generateAuthToken(issuer, isExpired));
-
-        headers.add(SERVICE_AUTHORIZATION, "Bearer " + generateS2SToken(S2S_XUI));
-
-        headers.setContentType(MediaType.APPLICATION_JSON);
-
+    public static Map<String, String> getJwtHeaders(String issuer, boolean isExpired) throws Exception {
+        Map<String, String> headers = new LinkedHashMap<>();
+        headers.put(HttpHeaders.AUTHORIZATION, "Bearer " + generateAuthToken(issuer, isExpired));
+        headers.put(SERVICE_AUTHORIZATION, "Bearer " + generateS2SToken(S2S_XUI));
+        headers.put(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);
         return headers;
     }
 

@@ -1,8 +1,6 @@
 package uk.gov.hmcts.reform.cdapi.util;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,6 +13,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestTemplate;
+import tools.jackson.databind.json.JsonMapper;
+import uk.gov.hmcts.reform.cdapi.config.JacksonConfiguration;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -33,7 +33,7 @@ public class CommonDataApiClient {
 
     private static String JWT_TOKEN = null;
     private final Integer commonDataApiPort;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final JsonMapper objectMapper = JacksonConfiguration.configure(JsonMapper.builder()).build();
     private final RestTemplate restTemplate = new RestTemplate();
 
     private String baseUrl;
@@ -53,14 +53,14 @@ public class CommonDataApiClient {
 
     public Object retrieveCaseFlagsByServiceId(String queryParam,
                                                Class<?> clazz,
-                                               String path) throws JsonProcessingException {
+                                               String path) {
         ResponseEntity<Object> responseEntity = getRequest(APP_BASE_PATH + path + queryParam, clazz, "");
         return mapCaseFlagsByServiceIdResponse(responseEntity, clazz);
     }
 
     public Object retrieveCategoriesWithOutExternalReference(String queryParam,
                                                Class<?> clazz,
-                                               String path) throws JsonProcessingException {
+                                               String path) {
         ResponseEntity<Object> responseEntity = getRequest(APP_BASE_PATH + path + queryParam, clazz, "");
         return mapCaseFlagsByServiceId(responseEntity, clazz);
     }
@@ -72,16 +72,16 @@ public class CommonDataApiClient {
     }
 
     private Object mapCaseFlagsByServiceIdResponse(ResponseEntity<Object> responseEntity,
-                                                   Class<?> clazz) throws JsonProcessingException {
+                                                   Class<?> clazz) {
         HttpStatusCode status = responseEntity.getStatusCode();
 
         if (status.is2xxSuccessful()) {
-            return objectMapper.convertValue(responseEntity.getBody(), clazz);
+            return objectMapper.readValue(String.valueOf(responseEntity.getBody()), clazz);
         } else {
             Map<String, Object> errorResponseMap = new HashMap<>();
             errorResponseMap.put(
                 "response_body",
-                objectMapper.readValue(responseEntity.getBody().toString(), clazz)
+                objectMapper.readValue(String.valueOf(responseEntity.getBody()), clazz)
             );
             errorResponseMap.put("http_status", status);
             return errorResponseMap;
@@ -91,18 +91,21 @@ public class CommonDataApiClient {
 
     //to Test Json include only not empty values property
     private Object mapCaseFlagsByServiceId(ResponseEntity<Object> responseEntity,
-                                                   Class<?> clazz) throws JsonProcessingException {
+                                                   Class<?> clazz) {
         HttpStatusCode status = responseEntity.getStatusCode();
 
         if (status.is2xxSuccessful()) {
-            objectMapper.setSerializationInclusion(JsonInclude.Include.NON_EMPTY);
-            return objectMapper.writerWithDefaultPrettyPrinter()
-                .writeValueAsString(responseEntity.getBody());
+            Object parsed = objectMapper.readValue(String.valueOf(responseEntity.getBody()), Object.class);
+            JsonMapper nonEmptyMapper = JacksonConfiguration.configure(JsonMapper.builder())
+                .changeDefaultPropertyInclusion(incl -> incl.withValueInclusion(JsonInclude.Include.NON_EMPTY))
+                .build();
+            return nonEmptyMapper.writerWithDefaultPrettyPrinter()
+                .writeValueAsString(parsed);
         } else {
             Map<String, Object> errorResponseMap = new HashMap<>();
             errorResponseMap.put(
                 "response_body",
-                objectMapper.readValue(responseEntity.getBody().toString(), clazz)
+                objectMapper.readValue(String.valueOf(responseEntity.getBody()), clazz)
             );
             errorResponseMap.put("http_status", status);
             return errorResponseMap;
@@ -110,24 +113,23 @@ public class CommonDataApiClient {
 
     }
 
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    private ResponseEntity<Object> getRequest(String uriPath, Class clasz, Object... params) {
+    private ResponseEntity<Object> getRequest(String uriPath, Class<?> clasz, Object... params) {
 
-        ResponseEntity<Object> responseEntity;
         try {
             HttpEntity<?> request = new HttpEntity<>(getMultipleAuthHeaders());
             String url = "http://localhost:" + commonDataApiPort + uriPath;
-            responseEntity = restTemplate.exchange(
+            // Always fetch the raw JSON body so Jackson 3 owns deserialization (same customizer as MVC).
+            ResponseEntity<String> responseEntity = restTemplate.exchange(
                     url,
                 HttpMethod.GET,
                 request,
-                clasz,
+                String.class,
                 params
             );
+            return ResponseEntity.status(responseEntity.getStatusCode()).body(responseEntity.getBody());
         } catch (HttpStatusCodeException ex) {
-            return ResponseEntity.status(ex.getRawStatusCode()).body(ex.getResponseBodyAsString());
+            return ResponseEntity.status(ex.getStatusCode()).body(ex.getResponseBodyAsString());
         }
-        return responseEntity;
     }
 
     private HttpHeaders getMultipleAuthHeaders() {
