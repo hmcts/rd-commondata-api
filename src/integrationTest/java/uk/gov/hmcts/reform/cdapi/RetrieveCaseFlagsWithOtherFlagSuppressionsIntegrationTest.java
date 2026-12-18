@@ -1,6 +1,5 @@
 package uk.gov.hmcts.reform.cdapi;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import net.serenitybdd.annotations.WithTag;
 import net.serenitybdd.annotations.WithTags;
 import org.junit.jupiter.api.Test;
@@ -33,7 +32,7 @@ class RetrieveCaseFlagsWithOtherFlagSuppressionsIntegrationTest extends CdAuthor
     }
 
     @Test
-    void shouldSuppressOtherFlagWhenSuppressionCodeIsConfigured() throws JsonProcessingException {
+    void shouldSuppressOtherFlagWhenSuppressionCodeIsConfigured() {
         final var configuredSuppressions = ReflectionTestUtils.getField(caseFlagService, "otherFlagCodeSuppressions");
 
         try {
@@ -52,7 +51,7 @@ class RetrieveCaseFlagsWithOtherFlagSuppressionsIntegrationTest extends CdAuthor
         }
     }
 
-    private CaseFlag retrieveCaseFlags() throws JsonProcessingException {
+    private CaseFlag retrieveCaseFlags() {
         return (CaseFlag) commonDataApiClient.retrieveCaseFlagsByServiceId(
             "AAA1?available-external-flag=N",
             CaseFlag.class,

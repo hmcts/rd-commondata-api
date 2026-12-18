@@ -215,7 +215,7 @@ class RetrieveCaseFlagsIntegrationTest extends CdAuthorizationEnabledIntegration
     }
 
     @Test
-    void shouldReturnOtherFlagsWhenNoOtherFlagSuppressionsConfigured() throws JsonProcessingException {
+    void shouldReturnOtherFlagsWhenNoOtherFlagSuppressionsConfigured() {
         final var response = (CaseFlag) commonDataApiClient.retrieveCaseFlagsByServiceId(
             "AAA1?available-external-flag=N",
             CaseFlag.class,
@@ -238,7 +238,7 @@ class RetrieveCaseFlagsIntegrationTest extends CdAuthorizationEnabledIntegration
 
 
     @Test
-    void shouldPopulateCodePathForChildFlags() throws JsonProcessingException {
+    void shouldPopulateCodePathForChildFlags() {
         final var response = (CaseFlag) commonDataApiClient.retrieveCaseFlagsByServiceId(
             "AAA1?available-external-flag=N",
             CaseFlag.class,
@@ -265,7 +265,7 @@ class RetrieveCaseFlagsIntegrationTest extends CdAuthorizationEnabledIntegration
     }
 
     @Test
-    void shouldPopulatePathForHearingEnhancementSystemFlags() throws JsonProcessingException {
+    void shouldPopulatePathForHearingEnhancementSystemFlags() {
         final var response = (CaseFlag) commonDataApiClient.retrieveCaseFlagsByServiceId(
             "AAA1?available-external-flag=N",
             CaseFlag.class,
